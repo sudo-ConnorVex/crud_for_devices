@@ -11,12 +11,11 @@ async fn main() {
         .route("/delete/{id}", delete(delete_device))
         .with_state(state);
 
-    let app = Router::new()
-        .nest("/devices", devices_router);
+    let app = Router::new().nest("/devices", devices_router);
 
     let listener = tokio::net::TcpListener::bind(format!("{IP}:{PORT}"))
         .await
-        .expect(format!("Error: couldn't open port {PORT} on {IP}").as_str());
+        .unwrap_or_else(|error| panic!("Error: couldn't open port '{PORT}' on '{IP}': {error}"));
 
     axum::serve(listener, app).await.unwrap();
 }

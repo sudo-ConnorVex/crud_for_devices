@@ -1,7 +1,10 @@
 pub mod crud;
 
 pub use axum::{
-    Json, Router, extract::{Path, Query, State}, http::StatusCode, routing::{delete, get, patch, post},
+    Json, Router,
+    extract::{Path, Query, State},
+    http::StatusCode,
+    routing::{delete, get, patch, post},
 };
 pub use serde::{Deserialize, Serialize};
 pub use std::sync::{Arc, Mutex};
