@@ -1,0 +1,5 @@
+cargo add axum --features macros
+cargo add serde --features derive
+cargo add serde_json
+cargo add sea-orm --features sqlx-postgres,runtime-tokio-native-tls,macros
+cargo add tokio --features full
