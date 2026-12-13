@@ -1,10 +1,8 @@
 ## Description
 A CRUD REST API using Rust and the Axum web framework for managing Devices. Operations such as create, read, update, and delete (CRUD). For now, they are stored in a hypothetical in-memory database, but in the future I will connect it to PostgreSQL.
 
-## Usage
-
 ![test project](assets/test_project.gif)
-
+## Usage
 - Create a new device
 ```sh
 curl "http://localhost:8000/devices/create" \ 
@@ -77,6 +75,22 @@ curl "http://localhost:8000/devices/delete/0" -X DELETE | jq
   "value": "device deleted successfully"
 }
 ```
+
+## How to run
+There are two ways to run it:
+
+- Download the release file from GitHub (recommended)<br>You can also use the link https://github.com/sudo-ConnorVex/crud_for_devices/releases/tag/v1.0.1
+
+- Clone the source code and run it. This method requires Rust to be installed beforehand
+
+For the 2nd method:
+```sh 
+git clone https://github.com/sudo-ConnorVex/crud_for_devices.git
+cd crud_for_devices
+
+cargo run
+```
+And then the installation of dependencies and compilation of the code begins
 
 ## Passed tests
 ```sh
