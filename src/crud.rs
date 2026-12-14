@@ -4,41 +4,32 @@ pub async fn create_device(
     State(state): State<Db>,
     Json(new_dev): Json<CreateDevice>,
 ) -> (StatusCode, Json<Message>) {
-    let name: String;
-    if let Some(n) = new_dev.name {
-        name = n;
-    } else {
+    let Some(name) = new_dev.name else {
         return (
             StatusCode::BAD_REQUEST,
             Json(Message {
                 value: "please set 'name'".to_owned(),
             }),
         );
-    }
+    };
 
-    let model: String;
-    if let Some(m) = new_dev.model {
-        model = m;
-    } else {
+    let Some(model) = new_dev.model else {
         return (
             StatusCode::BAD_REQUEST,
             Json(Message {
                 value: "please set 'model'".to_owned(),
             }),
         );
-    }
+    };
 
-    let category: Category;
-    if let Some(c) = new_dev.category {
-        category = c
-    } else {
+    let Some(category) = new_dev.category else {
         return (
             StatusCode::BAD_REQUEST,
             Json(Message {
                 value: "please set category".to_owned(),
             }),
         );
-    }
+    };
 
     let online = new_dev.online.unwrap_or(false);
 
