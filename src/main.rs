@@ -1,21 +1,37 @@
-use crud_for_devices::{crud::*, *};
+mod entities;
+mod api;
+mod utils;
+mod db;
+
+use api::devices_crud::{
+    get_devices,
+    post_device,
+    put_device,
+    delete_device,
+};
+
+use axum::{
+    Router,
+    routing::{get},
+};
 
 #[tokio::main]
 async fn main() {
-    let state: Db = Arc::new(Mutex::new(Vec::new()));
+    dotenvy::dotenv().ok();
 
-    let devices_router = Router::new()
-        .route("/", get(get_devices))
-        .route("/create", post(create_device))
-        .route("/update/{id}", patch(update_device))
-        .route("/delete/{id}", delete(delete_device))
-        .with_state(state);
+    let app = Router::new()
+        .route(
+            "/devices",
+            get(get_devices)
+                .post(post_device)
+                .put(put_device)
+                .delete(delete_device)
+        )
+        .with_state(db::init_db().await);
 
-    let app = Router::new().nest("/devices", devices_router);
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:8000")
+        .await.expect("Error: failed to open server on ip 0.0.0.0 port 8000");
 
-    let listener = tokio::net::TcpListener::bind(format!("{IP}:{PORT}"))
-        .await
-        .unwrap_or_else(|error| panic!("Error: couldn't open port '{PORT}' on '{IP}': {error}"));
-
-    axum::serve(listener, app).await.unwrap();
+    axum::serve(listener, app)
+        .await.expect("Error: failed to serve app")
 }
