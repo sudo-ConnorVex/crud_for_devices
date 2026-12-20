@@ -7,8 +7,6 @@ pub struct Migrator;
 #[async_trait::async_trait]
 impl MigratorTrait for Migrator {
     fn migrations() -> Vec<Box<dyn MigrationTrait>> {
-        vec![
-            Box::new(m20261219_173919_devices::Migration),
-        ]
+        vec![Box::new(m20261219_173919_devices::Migration)]
     }
 }

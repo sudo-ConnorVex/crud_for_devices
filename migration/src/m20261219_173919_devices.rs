@@ -1,4 +1,4 @@
-use sea_orm_migration::{prelude::*};
+use sea_orm_migration::prelude::*;
 
 pub struct Migration;
 
@@ -31,30 +31,15 @@ impl MigrationTrait for Migration {
                             .integer()
                             .not_null()
                             .auto_increment()
-                            .primary_key()
+                            .primary_key(),
                     )
-                    .col(
-                        ColumnDef::new(Devices::Name)
-                            .string()
-                            .not_null()
-                    )
-                    .col(
-                        ColumnDef::new(Devices::Model)
-                            .string()
-                            .not_null()
-                    )
-                    .col(
-                        ColumnDef::new(Devices::Category)
-                            .string()
-                            .not_null()
-                    )
-                    .col(
-                        ColumnDef::new(Devices::Online)
-                            .boolean()
-                            .not_null()
-                    )
-                    .to_owned()
-            ).await?;
+                    .col(ColumnDef::new(Devices::Name).string().not_null())
+                    .col(ColumnDef::new(Devices::Model).string().not_null())
+                    .col(ColumnDef::new(Devices::Category).string().not_null())
+                    .col(ColumnDef::new(Devices::Online).boolean().not_null())
+                    .to_owned(),
+            )
+            .await?;
         Ok(())
     }
 

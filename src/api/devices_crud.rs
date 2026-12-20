@@ -1,19 +1,18 @@
 use crate::{
-    entities::devices::{ActiveModel, Column, Entity, Model}, utils::{
-        app_error::AppError, category::Category,
-    }
+    entities::devices::{ActiveModel, Column, Entity, Model},
+    utils::{app_error::AppError, category::Category},
 };
 
 use axum::{
+    Json,
+    extract::{Query, State},
     http::StatusCode,
-    extract::{State, Query},
-    Json
 };
 use sea_orm::{
-    ActiveModelTrait, ActiveValue::{NotSet, Set}, ColumnTrait,
-    Condition, DatabaseConnection, EntityTrait, ModelTrait, QueryFilter,
+    ActiveModelTrait,
+    ActiveValue::{NotSet, Set},
+    ColumnTrait, Condition, DatabaseConnection, EntityTrait, ModelTrait, QueryFilter,
 };
-
 
 #[derive(serde::Deserialize)]
 pub struct UpsertModel {
@@ -21,13 +20,13 @@ pub struct UpsertModel {
     name: Option<String>,
     model: Option<String>,
     category: Option<Category>,
-    online: Option<bool>
+    online: Option<bool>,
 }
 
 //============(get devices (GET))============//
 pub async fn get_devices(
     State(conn): State<DatabaseConnection>,
-    Query(params): Query<UpsertModel>
+    Query(params): Query<UpsertModel>,
 ) -> Result<Json<Vec<Model>>, AppError> {
     let mut condition = Condition::all();
 
@@ -47,42 +46,37 @@ pub async fn get_devices(
         condition = condition.add(Column::Online.eq(online));
     }
 
-    match Entity::find()
-        .filter(condition)
-        .all(&conn)
-        .await
-    {
+    match Entity::find().filter(condition).all(&conn).await {
         Ok(result) => Ok(Json(result)),
         Err(error) => Err(AppError::new(
             StatusCode::INTERNAL_SERVER_ERROR,
-            format!("Server error: '{error}'")
-        ))
+            format!("Server error: '{error}'"),
+        )),
     }
 }
-
 
 //============(create device (POST))============//
 pub async fn post_device(
     State(conn): State<DatabaseConnection>,
-    Json(new_device): Json<UpsertModel>
+    Json(new_device): Json<UpsertModel>,
 ) -> Result<Json<Model>, AppError> {
     let Some(name) = new_device.name else {
         return Err(AppError::new(
             StatusCode::BAD_REQUEST,
-            "Enter device name".to_owned()
-        ))
+            "Enter device name".to_owned(),
+        ));
     };
     let Some(model) = new_device.model else {
         return Err(AppError::new(
             StatusCode::BAD_REQUEST,
-            "Enter device model".to_owned()
-        ))
+            "Enter device model".to_owned(),
+        ));
     };
     let Some(category) = new_device.category else {
         return Err(AppError::new(
             StatusCode::BAD_REQUEST,
-            "Enter device model".to_owned()
-        ))
+            "Enter device model".to_owned(),
+        ));
     };
 
     let online = new_device.online.unwrap_or(false);
@@ -99,33 +93,34 @@ pub async fn post_device(
         Ok(result) => Ok(Json(result)),
         Err(error) => Err(AppError::new(
             StatusCode::INTERNAL_SERVER_ERROR,
-            format!("Server error: '{error}'")
-        ))
+            format!("Server error: '{error}'"),
+        )),
     }
 }
-
 
 //============(update device (PUT))============//
 pub async fn put_device(
     State(conn): State<DatabaseConnection>,
-    Json(update): Json<UpsertModel>
+    Json(update): Json<UpsertModel>,
 ) -> Result<Json<Model>, AppError> {
     if update.id.is_none() {
         return Err(AppError::new(
             StatusCode::BAD_REQUEST,
-            "Enter device ID".to_owned()
-        ))
+            "Enter device ID".to_owned(),
+        ));
     }
 
     let old_device = match Entity::find_by_id(update.id.unwrap()).one(&conn).await {
         Ok(result) => result.ok_or(AppError::new(
             StatusCode::NOT_FOUND,
-            "Device not found".to_owned()
+            "Device not found".to_owned(),
         ))?,
-        Err(err) => return Err(AppError::new(
-            StatusCode::INTERNAL_SERVER_ERROR,
-            format!("Server error: '{err}'")
-        ))
+        Err(err) => {
+            return Err(AppError::new(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                format!("Server error: '{err}'"),
+            ));
+        }
     };
 
     let category = if let Some(category) = update.category {
@@ -139,47 +134,48 @@ pub async fn put_device(
         name: Set(update.name.unwrap_or(old_device.name)),
         model: Set(update.model.unwrap_or(old_device.model)),
         category: Set(category),
-        online: Set(update.online.unwrap_or(old_device.online))
+        online: Set(update.online.unwrap_or(old_device.online)),
     };
 
     match new_device.update(&conn).await {
         Ok(result) => Ok(Json(result)),
         Err(error) => Err(AppError::new(
             StatusCode::INTERNAL_SERVER_ERROR,
-            format!("Server error: '{error}'")
-        ))
+            format!("Server error: '{error}'"),
+        )),
     }
 }
-
 
 //============(delete device (DELETE))============//
 pub async fn delete_device(
     State(conn): State<DatabaseConnection>,
-    Query(params): Query<UpsertModel>
+    Query(params): Query<UpsertModel>,
 ) -> Result<Json<&'static str>, AppError> {
     let Some(id) = params.id else {
         return Err(AppError::new(
             StatusCode::BAD_REQUEST,
-            "Enter device ID".to_owned()
-        ))
+            "Enter device ID".to_owned(),
+        ));
     };
 
     let the_device = match Entity::find_by_id(id).one(&conn).await {
         Ok(result) => result.ok_or(AppError::new(
             StatusCode::NOT_FOUND,
-            "Device not found".to_owned()
+            "Device not found".to_owned(),
         ))?,
-        Err(error) => return Err(AppError::new(
-            StatusCode::INTERNAL_SERVER_ERROR,
-            format!("Server error: '{error}'")
-        ))
+        Err(error) => {
+            return Err(AppError::new(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                format!("Server error: '{error}'"),
+            ));
+        }
     };
 
     match the_device.delete(&conn).await {
         Ok(_) => Ok(Json("Deleted successfully")),
         Err(error) => Err(AppError::new(
             StatusCode::INTERNAL_SERVER_ERROR,
-            format!("Server error: '{error}'")
-        ))
+            format!("Server error: '{error}'"),
+        )),
     }
 }
