@@ -123,13 +123,20 @@ There are two ways to run it:
 - Clone the source code and run it. This method requires Rust to be installed beforehand
 
 For the 2nd method:
-```sh 
+```sh
 git clone https://github.com/sudo-ConnorVex/crud_for_devices.git
 cd crud_for_devices
-
+```
+Then we need to install the sea-orm-cli tool
+And create tables by migrate up.
+```sh
+cargo install sea-orm-cli
+sea-orm-cli migrate up
+```
+```sh
 DATABASE_URL=postgres://crud_for_devices:1234@localhost/crud_for_devices cargo run
 # or at the root of the project
-echo 'postgres://crud_for_devices:1234@localhost/crud_for_devices' > .env
+echo 'DATABASE_URL=postgres://crud_for_devices:1234@localhost/crud_for_devices' > .env
 cargo run
 ```
 And then the installation of dependencies and compilation of the code begins
