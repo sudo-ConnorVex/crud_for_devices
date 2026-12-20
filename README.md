@@ -128,6 +128,9 @@ git clone https://github.com/sudo-ConnorVex/crud_for_devices.git
 cd crud_for_devices
 
 DATABASE_URL=postgres://crud_for_devices:1234@localhost/crud_for_devices cargo run
+# or at the root of the project
+echo 'postgres://crud_for_devices:1234@localhost/crud_for_devices' > .env
+cargo run
 ```
 And then the installation of dependencies and compilation of the code begins
 
